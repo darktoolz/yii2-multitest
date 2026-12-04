@@ -5,7 +5,7 @@ namespace yii\multitest;
 class TestStage extends TestEntry {
   protected static ?string $type      = 'stage';
   protected static ?string $item      = 'method';
-  protected static ?string $space     = '    ';
+  protected static ?string $space     = '  ';
   protected static ?string $keyFilter = 'is_int';
 
   protected $_report = null;

@@ -43,7 +43,7 @@ class TestController extends CommandController {
   }
 
   public function printReport($report) {
-    $this->say($report->status, $report->stat, $report->header);
+    $this->say($report->status, $report->stat, $report->header, $report->space);
     if (!$this->compact)
     foreach ($report as $i => $item)
       $this->printReport($item);

@@ -10,6 +10,7 @@ class TestReport extends BaseObject implements \ArrayAccess, \Countable, \Iterat
   protected $test = null;
   protected $parent = null;
   protected ?string $item = 'stage';
+  protected ?string $itemP = 'stages';
 
   public function __construct($test, $config = []) {
     $this->test = $test;
@@ -43,9 +44,13 @@ class TestReport extends BaseObject implements \ArrayAccess, \Countable, \Iterat
   public function getReady() {
     return $this->data && is_array($this->data) && (count($this->data) || !$this->total);
   }
+
   public function getStat() {
     return $this->status
-      ? sprintf('(%.2d of %.2d %s successful)', count($this), $this->total, $this->item)
+      ? sprintf('(%.2d %s%s)',
+          count($this),
+          ($this->total) ? sprintf('of %.2d ', $this->total) : '',
+          ngettext($this->item, $this->itemP, count($this)))
       : sprintf('%.2d/%.2d failed', $this->fails, $this->total);
   }
   public function getStatus() {
@@ -57,12 +62,14 @@ class TestReport extends BaseObject implements \ArrayAccess, \Countable, \Iterat
   public function getTotal() {
     return count($this->test);
   }
-
   public function getType() {
     return static::$type;
   }
   public function getHeader() {
-    return $this->test->space.$this->test->describe;
+    return $this->test->describe;
+  }
+  public function getSpace() {
+    return $this->test->space;
   }
 
   public function offsetExists(mixed $key): bool {

@@ -4,8 +4,6 @@ namespace yii\multitest;
 
 use yii\base\BaseObject;
 
-include_once(__DIR__.'/bootstrap.php');
-
 class TestEntry extends BaseObject implements \ArrayAccess, \Countable, \IteratorAggregate {
   protected static ?string $namespace = __NAMESPACE__.'\\';
   protected static ?string $base      = 'Test';
@@ -62,7 +60,7 @@ class TestEntry extends BaseObject implements \ArrayAccess, \Countable, \Iterato
         $ok   = is_string($v) && class_exists($v) && is_subclass_of($v, TestEntry::class);
         $args = ['data' => $v];
         if (is_string($i)) $args['id'] = $i;
-        $item = $ok ? create($v) : create($this->itemClass, $args);
+        $item = $ok ? \Yii::createObject($v) : \Yii::createObject($this->itemClass, $args);
         $item->id = $i;
         $item->setParent($this);
         $r[] = $item;

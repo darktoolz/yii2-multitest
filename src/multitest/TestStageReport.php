@@ -5,6 +5,7 @@ namespace yii\multitest;
 class TestStageReport extends TestReport {
   protected static ?string $type = 'stage';
   protected ?string $item = 'method';
+  protected ?string $itemP = 'methods';
 
   protected array $argz = [];
 
