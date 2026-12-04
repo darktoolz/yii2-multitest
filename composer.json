@@ -25,7 +25,7 @@
     "email": "soma@somahorse.com"
   }],
   "require": {
-    "php": ">=7.4.0",
+    "php": ">=8.0",
     "yidas/yii2-composer-bower-skip": "*",
     "yiisoft/yii2": "^2.0"
   },
