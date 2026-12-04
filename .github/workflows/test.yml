@@ -1,0 +1,23 @@
+name: Test
+on: push
+jobs:
+  test:
+    name: Test PHP ${{ matrix.php-versions }}
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        php-versions: ['7.4', '8.0', '8.1', '8.2', '8.3', '8.4', '8.5']
+    steps:
+      - name: 🚚 Get latest code
+        uses: actions/checkout@v3
+
+      - name: ⚙ Setup PHP Enviroment
+        uses: shivammathur/setup-php@2.20.1
+        with:
+          php-version: ${{ matrix.php-versions }}
+
+      - name: ⚙ Install Composer Dependencies
+        run: composer install
+
+      - name: Run tests
+        run: composer run-script test
