@@ -15,6 +15,13 @@ class TestTest extends Test {
       'class_exists' => ['yii\multitest\Test'],
     ],
     [
+      'Setting empty args to array() works',
+      'get_declared_classes' => [],
+      'is_array' => [],
+      'count' => [],
+      'boolval' => [],
+    ],
+    [
       'Call with args return correct value',
       [
         'yii\multitest\Test',
@@ -74,6 +81,23 @@ class TestTest extends Test {
       'Yii::createObject' => ['after'=>[['a','b']]],
       'get_class' => [],
       'is_string' => [],
+      'str_contains' => ['ArrayObject'],
+    ],
+    [
+      'Array args assigns with !modifyArgs calls are correct',
+      [
+        [[]],
+        [['']],
+        [['a']],
+        [['a','b']],
+      ],
+      'Yii::createObject' => [
+        'ArrayObject',
+        'modifyArgs'=>false,
+      ],
+      'get_class' => [],
+      'is_string' => [],
+      'str_contains' => ['after'=>['ArrayObject']],
       'str_contains' => ['ArrayObject'],
     ],
   ];

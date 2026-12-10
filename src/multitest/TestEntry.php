@@ -23,6 +23,9 @@ class TestEntry extends BaseObject implements \ArrayAccess, \Countable, \Iterato
       $this->data = $data;
     parent::__construct($config);
   }
+
+  public function setId($v) { return ($this->id = is_string($v) ? trim($v) : $v); }
+
   public function count(): int {
     if (is_null(static::$item)) return 0;
     return count($this->filtered);
@@ -59,9 +62,9 @@ class TestEntry extends BaseObject implements \ArrayAccess, \Countable, \Iterato
       else {
         $ok   = is_string($v) && class_exists($v) && is_subclass_of($v, TestEntry::class);
         $args = ['data' => $v];
-        if (is_string($i)) $args['id'] = $i;
+        if (is_string($i)) $args['id'] = trim($i);
         $item = $ok ? \Yii::createObject($v) : \Yii::createObject($this->itemClass, $args);
-        $item->id = $i;
+        $item->id = is_string($i) ? trim($i) : $i;
         $item->setParent($this);
         $r[] = $item;
       }

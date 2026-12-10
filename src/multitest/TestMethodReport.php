@@ -22,9 +22,10 @@ class TestMethodReport extends TestReport {
   }
 
   public function setResult($a) {
-    assert(is_array($a), 'bad result type');
-    assert(count($a), 'bad count: '.count($a));
+    assert(is_null($a) || is_array($a), 'bad result type');
+//    assert(count($a), 'bad count: '.count($a));
     $assign = count($a) && !array_any($a, fn($v,$k):bool=>is_null($v)||is_bool($v));
+
     if ($assign)
       $this->parent->setArgs($a);
     return ($this->data = $a);
