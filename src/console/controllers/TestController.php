@@ -27,7 +27,7 @@ class TestController extends CommandController {
 
   public function say($ok, $msg, $header = null, $prefix = null) {
     if (!$prefix || !$this->compact)
-      if ($ok) $this->printOk($msg, $header, $prefix); else $this->printFailed($msg, $header, $prefix);
+      if ($ok) $this->print('ok', $msg, $header, $prefix); else $this->print('failed', $msg, $header, $prefix);
     return true;
   }
 
@@ -51,7 +51,7 @@ class TestController extends CommandController {
 
   public function actionIndex() {
     if (!$this->count)
-      return $this->printOk('No tests found');
+      return $this->print('ok', 'No tests found');
 
     $this->printReport($this->report);
     return $this->status;
