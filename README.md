@@ -23,7 +23,4 @@ composer run-script test
 * ext-yaml: definitions format
 
 ## test definitions
-See [tests/test.yml](included test) with comments
-
-## see also
-Original implementation using PHP classes: [../yii2-multitest](yii2-multitest).
+See [blob/main/tests/test.yml](included test) with comments
