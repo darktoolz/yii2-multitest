@@ -12,11 +12,17 @@ composer run-script test
 ## reason
 * Yii
 * Yaml and PHP array test definitions supported
+* Colorized stat focusing on fails
 * Use native PHP functions like `is_*`, `*_exists` and others
 * Declarative
 * Natural set operations
-* Modifiers (currently only `not_` is implemented)
-* Colorized stat focusing on fails
+* Modifiers:
+  - `not_` prefix: negate every test call
+  - `_all` suffux: use callable args as 1 array argument in 1 call instead of iterating stage args
+  - `_every` suffix: iter callable args instead of iterating stage args (see examples)
+* Operators as usual:
+  - `eq`, `gt`, `ge`, `lt`, `le`
+  - combine to get `not_lt_every`, `not_eq_all`, or with natives like `not_file_exists`
 
 ## depends on php extensions
 * `ext-gettext`: plurals

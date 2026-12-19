@@ -44,10 +44,10 @@ class TestMethod extends TestEntry {
   }
 
   public function not($r, $not): mixed { return ($not) ? !$r: $r; }
-
   public function __invoke($args): mixed {
     assert(is_array($args), sprintf('args type is not an array', $args));
-
+    $every = false;
+    $iter = true;
     $not = false;
     $call = $this->method;
     assert(!is_null($call), sprintf('method %s is null', $call));
@@ -55,27 +55,67 @@ class TestMethod extends TestEntry {
       $not = true;
       $call = str_replace('not_', '', $call);
     }
-    assert(is_callable($call), sprintf('method %s is not callable (%s)', $call, gettype($call)));
+    if (str_ends_with($call, '_all')) {
+      $iter = false;
+      $call = str_replace('_all', '', $call);
+    }
+    if (str_ends_with($call, '_every')) {
+      $iter = false;
+      $every = true;
+      $call = str_replace('_every', '', $call);
+    }
+    if (in_array($call,['new'])) $call = function($class, ...$arr) { return new $class(...$arr); };
+    if (in_array($call,['eq'])) $call = function($a, $b, $strict = true) { return ($strict) ? $a === $b : $a == $b; };
+    if (in_array($call,['gt'])) $call = function($a, $b) {
+      assert(is_int($a) && is_int($b), sprintf('gt type check failed: %s %s', gettype($a), gettype($b)));
+      return $a > $b; };
+    if (in_array($call,['ge'])) $call = function($a, $b) {
+      assert(is_int($a) && is_int($b), sprintf('ge type check failed: %s %s', gettype($a), gettype($b)));
+       return $a >= $b; };
+    if (in_array($call,['lt'])) $call = function($a, $b) {
+      assert(is_int($a) && is_int($b), sprintf('lt type check failed: %s %s', gettype($a), gettype($b)));
+      return $a < $b; };
+    if (in_array($call,['le'])) $call = function($a, $b) {
+      assert(is_int($a) && is_int($b), sprintf('le type check failed: %s %s', gettype($a), gettype($b)));
+      return $a <= $b; };
+
+    assert(is_callable($call), sprintf('method %s is not callable (%s)', is_string($call) ? $call : '?', gettype($call)));
     $r = [];
     $ii = null;
     try {
-      foreach ($args as $i => $arg) {
-        $ii = $i;
-        $combined = array_filter(array_merge($this->before, [$arg], $this->after), 'is_int', ARRAY_FILTER_USE_KEY);
-        $combined = $this->modifyArgs($call, $combined);
-        $r[] = $this->not(call_user_func_array($call, $combined), $not);
-      }
-      if (!$args || empty($args)) {
-        $combined = array_filter(array_merge($this->before, $this->after), 'is_int', ARRAY_FILTER_USE_KEY);
-        $combined = $this->modifyArgs($call, $combined);
-
-        if (!empty($combined))
+      if ($every) {
+        foreach ($this->before as $i => $arg) {
+          $combined = array_filter(array_merge([$arg], $args), 'is_int', ARRAY_FILTER_USE_KEY);
+          $combined = $this->modifyArgs($call, $combined);
           $r[] = $this->not(call_user_func_array($call, $combined), $not);
-        else
-          $r[] = $this->not(call_user_func($call), $not);
+        }
+      } else {
+        if ($iter) {
+          foreach ($args as $i => $arg) {
+            $ii = $i;
+            $combined = array_filter(array_merge($this->before, [$arg], $this->after), 'is_int', ARRAY_FILTER_USE_KEY);
+            $combined = $this->modifyArgs($call, $combined);
+            $r[] = $this->not(call_user_func_array($call, $combined), $not);
+          }
+        } else {
+          $combined = (empty($args))
+            ? array_filter(array_merge($this->before, $this->after), 'is_int', ARRAY_FILTER_USE_KEY)
+            : array_filter(array_merge($this->before, [$args], $this->after), 'is_int', ARRAY_FILTER_USE_KEY);
+          $combined = $this->modifyArgs($call, $combined);
+
+          if (!empty($combined))
+            $r[] = $this->not(call_user_func_array($call, $combined), $not);
+          else
+            $r[] = $this->not(call_user_func($call), $not);
+
+          if (count($args)>1 && count($r)===1 && is_array($r[0])) {
+            if (array_is_list($args)) $r = array_values($r[0]);
+            else $r = $r[0];
+          }
+        }
       }
     } catch(\Throwable $e) {
-      throw new \Exception(sprintf('Exception in Stage#%d: %s, method[%s], id %s, call #%s', $this->parent->id, $this->parent->describe, $this->id, $call, $ii), 0, $e);
+      throw new \Exception(sprintf('Exception in Stage#%d: %s, method[%s], id %s, call #%s', $this->parent->id, $this->parent->describe, $this->id, is_string($call) ? $call : '?', $ii), 0, $e);
     }
     return $r;
   }

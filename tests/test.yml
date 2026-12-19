@@ -119,3 +119,106 @@
   - ArrayObject
 - not_str_contains:
   - Array1Object
+---
+- Args assign with reversed arg order is correct
+- - ["some"]
+  - ["SOME"]
+- array_map: ['strtoupper']
+- new:
+  - ArrayObject
+- iterator_to_array: true
+- implode:
+  - ""
+- is_string: []
+- str_contains:
+  - SOME
+- strval: []
+- eq_all:
+  - SOME
+  - SOME
+- not_eq_all:
+  - SOME
+  - some
+- eq:
+  - SOME
+- not_eq:
+  - some
+---
+- Check non-iterable calls (eq_all, etc)
+- - some
+  - SOME
+# next 2 are equal:
+- eq_all:
+  - ["some", "SOME"]
+- eq_all:
+  - - some
+    - SOME
+# next 2 are equal too:
+- not_eq_all:
+  - - SOME
+    - SOME
+- not_eq_all:
+  - - some
+    - some
+# now to return ["SOME","SOME"]:
+- array_map_all:
+  - strtoupper
+- not_eq_all:
+  - - some
+    - some
+# both do same thing for single-argument array:
+- eq:
+  - SOME
+- not_eq:
+  - some
+- eq_all:
+  - SOME
+  - SOME
+---
+- Comparison operator works
+- - 5
+  - 0
+  - 109
+- gt:
+  - 500
+- lt:
+  - -7
+- eq_all:
+  - [5, 0, 109]
+- not_eq_all:
+  - [50, 0, 109]
+---
+- Comparisons with _every modifier works
+- - 10
+- ge_every:
+  - 10
+  - 11
+- le_every:
+  - 10
+  - 9
+---
+- Negate comparisons with _every modifier works
+- - 10
+- not_lt_every:
+  - 10
+  - 11
+- not_gt_every:
+  - 10
+  - 9
+---
+- Negate native callables works
+- - noneexistent_file
+- not_file_exists: true
+---
+- Use array_filter with modifiers
+- - 10
+  - some
+  - 20
+  - maybe
+  - oybee
+  - -20
+- array_filter_all:
+  after:
+  - is_int
+- eq_all:
+  - [10, 20, -20]
