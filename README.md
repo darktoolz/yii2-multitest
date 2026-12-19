@@ -23,4 +23,4 @@ composer run-script test
 * ext-yaml: definitions format
 
 ## test definitions
-See [blob/main/tests/test.yml](included test) with comments
+See included [test.yml](tests/test.yml) with comments
