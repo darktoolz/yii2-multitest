@@ -57,6 +57,22 @@
 - class_exists: true
 - class_exists: []
 ---
+# same test using list() alias + implode()
+- Concat Test class names using list()
+- - Test
+  - TestList
+  - TestEntry
+  - TestStage
+  - TestMethod
+  - TestReport
+  - TestListReport
+  - TestMethodReport
+  - TestStageReport
+# use list operator alias to combine non-array arguments: list(yii\multitest, Test) => yii\multitest\Test for each arg
+- list:
+  - yii\multitest\
+- implode: []
+---
 - Array args assigns with multiple method calls are correct
 - - []
   - - ""
@@ -71,11 +87,12 @@
 - get_class: []
 # expect truthy
 - is_string: []
-# expect falsy
+# expect falsy, both are equivalent:
 - is_int: false
-# same, expect falsy
 - not_is_int: []
 - str_contains:
+  - ArrayObject
+- eq:
   - ArrayObject
 ---
 - Another args assign with multiple method calls are correct
@@ -88,8 +105,15 @@
     - 3
 - Yii::createObject:
   - ArrayObject
+- iterator_to_array: true
+- eq_all:
+  - - [0]
+    - [1]
+    - [2, 2]
+    - [3, 3, 3]
 - count: []
-- is_int: []
+- eq_all:
+  - [1, 1, 2, 3]
 ---
 - Args assign with reversed arg order is correct
 - - ArrayObject
@@ -120,7 +144,7 @@
 - not_str_contains:
   - Array1Object
 ---
-- Args assign with reversed arg order is correct
+- Calling array_map with array_* actions successful
 - - ["some"]
   - ["SOME"]
 - array_map: ['strtoupper']
@@ -163,17 +187,18 @@
 # now to return ["SOME","SOME"]:
 - array_map_all:
   - strtoupper
-- not_eq_all:
-  - - some
-    - some
 # both do same thing for single-argument array:
 - eq:
   - SOME
-- not_eq:
-  - some
 - eq_all:
   - SOME
   - SOME
+# same as prev
+- not_eq_all:
+  - - some
+    - some
+- not_eq:
+  - some
 ---
 - Comparison operator works
 - - 5

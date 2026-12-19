@@ -23,6 +23,8 @@ composer run-script test
 * Operators as usual:
   - `eq`, `gt`, `ge`, `lt`, `le`
   - combine to get `not_lt_every`, `not_eq_all`, or with natives like `not_file_exists`
+  - `new`: php `new` operator alias (vararg callable)
+  - `list`: php `list` operator as callable (also vararg)
 
 ## depends on php extensions
 * `ext-gettext`: plurals
