@@ -1,0 +1,121 @@
+# first record is always description - (['...']), which is array_shift'ed from Test->data to ->_describe
+---
+- Test* implementation tests
+
+# Test is a set of TestStage
+---
+# empty test containing description only
+- Empty definition is silently truthy
+---
+# test without stage args (set of bool-returning callables)
+- Empty arg calls are correct
+# bool-returning callable is checked to be true
+- class_exists:
+  - yii\multitest\Test
+# add 'not_' prefix to negate test:
+- not_class_exists:
+  - yii\multitest\SomeBadClassTest
+---
+# assign first callable result to stage args (non-bool)
+- Setting empty args to array() works
+# assign result to args (as are non-bool)
+- get_declared_classes: []
+# just check rv is truthy
+- is_array: []
+# assign int rv to args
+- count: []
+# check each arg is truthy
+- boolval: []
+---
+- Call with args return correct value
+# 3 string items
+- - yii\multitest\Test
+  - yii\multitest\TestList
+  - DirectoryIterator
+# next are equivalent:
+- class_exists: []
+- class_exists: true
+---
+# same test using array_merge() + implode()
+- Concat Test class names and test existence works
+- - - Test
+  - - TestList
+  - - TestEntry
+  - - TestStage
+  - - TestMethod
+  - - TestReport
+  - - TestListReport
+  - - TestMethodReport
+  - - TestStageReport
+# use indexed callable args before method args: [Test] => [yii\multitest, Test] for each arg
+- array_merge:
+  - - yii\multitest
+# [yii\multitest, Test] => 'yii\multitest\Test' for each arg
+- implode:
+  - \
+# await truthy, next are equivalent:
+- class_exists: true
+- class_exists: []
+---
+- Array args assigns with multiple method calls are correct
+- - []
+  - - ""
+  - - a
+  - ["a", "b"]
+# 0: Yii::createObject('ArrayObject', [[]])
+# 1: Yii::createObject('ArrayObject', [[""]])
+# 2: Yii::createObject('ArrayObject', [["a"]])
+# 3: Yii::createObject('ArrayObject', [["a", "b"]])
+- Yii::createObject:
+  - ArrayObject
+- get_class: []
+# expect truthy
+- is_string: []
+# expect falsy
+- is_int: false
+# same, expect falsy
+- not_is_int: []
+- str_contains:
+  - ArrayObject
+---
+- Another args assign with multiple method calls are correct
+- - - 0
+  - - 1
+  - - 2
+    - 2
+  - - 3
+    - 3
+    - 3
+- Yii::createObject:
+  - ArrayObject
+- count: []
+- is_int: []
+---
+- Args assign with reversed arg order is correct
+- - ArrayObject
+- Yii::createObject:
+# add parameters after stage args
+  after:
+  - - a
+    - b
+- get_class: []
+- is_string: []
+- str_contains:
+  - ArrayObject
+---
+- Array args assigns with !modifyArgs calls are correct
+- - - []
+  - - - ""
+  - - - a
+  - - - a
+      - b
+- Yii::createObject:
+  0: ArrayObject
+# use original args without enclosing Yii::createObject second parameter in array
+  modifyArgs: false
+- get_class: []
+- is_string: []
+- str_contains:
+  - ArrayObject
+- not_str_contains:
+  - Array1Object

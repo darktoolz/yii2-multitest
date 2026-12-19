@@ -6,7 +6,7 @@ use yii\multitest\Test;
 use Yii;
 
 class TestController extends CommandController {
-  protected $compact  = false;
+  protected $compact  = true;
 
   protected $ns = null;
   protected $_tests   = null;
@@ -26,7 +26,7 @@ class TestController extends CommandController {
   public function getStatus() { return $this->report->status; }
 
   public function say($ok, $msg, $header = null, $prefix = null) {
-    if (!$prefix || !$this->compact)
+    if (!$ok || !$prefix || !$this->compact || (is_int($this->compact) && ($this->compact >= strlen("$prefix"))))
       if ($ok) $this->print('ok', $msg, $header, $prefix); else $this->print('failed', $msg, $header, $prefix);
     return true;
   }
@@ -43,8 +43,9 @@ class TestController extends CommandController {
   }
 
   public function printReport($report) {
-    $this->say($report->status, $report->stat, $report->header, $report->space);
-    if (!$this->compact)
+    $ok = $report->status;
+    $this->say($ok, $report->stat, $report->header, $report->space);
+    if (!$ok || $this->compact !== true)
     foreach ($report as $i => $item)
       $this->printReport($item);
   }

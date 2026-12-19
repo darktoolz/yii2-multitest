@@ -5,7 +5,6 @@ namespace yii\multitest;
 use yii\base\BaseObject;
 
 class TestEntry extends BaseObject implements \ArrayAccess, \Countable, \IteratorAggregate {
-  protected static ?string $namespace = __NAMESPACE__.'\\';
   protected static ?string $base      = 'Test';
   protected static ?string $type      = '';
   protected static ?string $item      = null;
@@ -16,6 +15,7 @@ class TestEntry extends BaseObject implements \ArrayAccess, \Countable, \Iterato
 
   public array $data = [];
   public $_parent = null;
+  public $_describe = null;
   public $id = null;
 
   public function __construct($data = [], array $config = []) {
@@ -23,16 +23,15 @@ class TestEntry extends BaseObject implements \ArrayAccess, \Countable, \Iterato
       $this->data = $data;
     parent::__construct($config);
   }
-
-  public function setId($v) { return ($this->id = is_string($v) ? trim($v) : $v); }
-
   public function count(): int {
     if (is_null(static::$item)) return 0;
     return count($this->filtered);
   }
-
+  public function getNamespace($item = null) {
+    return (new \ReflectionClass($item ?? $this))->getNamespaceName().'\\';
+  }
   public function getBaseClass() {
-    return static::$namespace.ucfirst(static::$base).ucfirst('Entry');
+    return $this->namespace.ucfirst(static::$base).ucfirst('Entry');
   }
   public function getClassName() {
     return ucfirst(static::$base).ucfirst(static::$type);
@@ -45,7 +44,7 @@ class TestEntry extends BaseObject implements \ArrayAccess, \Countable, \Iterato
   }
 
   public function getItemClass() {
-    return static::$namespace.ucfirst(static::$base).ucfirst(static::$item);
+    return $this->namespace.ucfirst(static::$base).ucfirst(static::$item);
   }
   public function getItemName() {
     return ucfirst(static::$base).ucfirst(static::$item);
@@ -64,6 +63,7 @@ class TestEntry extends BaseObject implements \ArrayAccess, \Countable, \Iterato
         $args = ['data' => $v];
         if (is_string($i)) $args['id'] = trim($i);
         $item = $ok ? \Yii::createObject($v) : \Yii::createObject($this->itemClass, $args);
+        if (is_null($item->id))
         $item->id = is_string($i) ? trim($i) : $i;
         $item->setParent($this);
         $r[] = $item;
@@ -86,7 +86,7 @@ class TestEntry extends BaseObject implements \ArrayAccess, \Countable, \Iterato
     return static::$space;
   }
   public function getTestClass() {
-    return static::$namespace.ucfirst(static::$base).ucfirst(static::$type);
+    return $this->namespace.ucfirst(static::$base).ucfirst(static::$type);
   }
   public function getTotal() {
     return count($this);

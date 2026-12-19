@@ -7,7 +7,5 @@ class TestList extends TestEntry {
   protected static ?string $item  = '';
   protected static ?string $space = '';
 
-  public function getDescribe(): string {
-    return '';
-  }
+  public function getDescribe(): string { return ''; }
 }
