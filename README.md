@@ -15,12 +15,12 @@ composer run-script test
 * Use native PHP functions like `is_*`, `*_exists` and others
 * Declarative
 * Natural set operations
-* Modifiers (currently only 'not_' is implemented)
+* Modifiers (currently only `not_` is implemented)
 * Colorized stat focusing on fails
 
 ## depends on php extensions
-* ext-gettext: plurals
-* ext-yaml: definitions format
+* `ext-gettext`: plurals
+* `ext-yaml`: definitions format
 
 ## test definitions
 See included [test.yml](tests/test.yml) with comments
