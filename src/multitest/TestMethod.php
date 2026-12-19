@@ -97,16 +97,6 @@ class TestMethod extends TestEntry {
             $ii = $i;
             $combined = array_filter(array_merge($this->before, [$arg], $this->after), 'is_int', ARRAY_FILTER_USE_KEY);
             $combined = $this->modifyArgs($call, $combined);
-//            if (is_string($call) && str_starts_with($call, 'array_')) {
-//              if (isset($combined[0])) {
-//                $vv = &$combined[0];
-//                $combined[0] = &$vv;
-//              }
-//              if (isset($combined[1])) {
-//                $cc = &$combined[1];
-//                $combined[1] = &$cc;
-//              }
-//            }
             $r[] = $this->not(call_user_func_array($call, $combined), $not);
           }
         } else {
