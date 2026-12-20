@@ -1,7 +1,7 @@
 <?php
 
 return [
-  ['Test* implementation tests'],
+  ['PHP Test* implementation tests'],
   [
     'Empty definition is silently truthy',
   ],

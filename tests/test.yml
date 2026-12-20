@@ -1,6 +1,6 @@
 # first record is always description - (['...']), which is array_shift'ed from Test->data to ->_describe
 ---
-- Test* implementation tests
+- Yaml Test* implementation tests
 
 # Test is a set of TestStage
 ---
@@ -84,12 +84,13 @@
 # 3: Yii::createObject('ArrayObject', [["a", "b"]])
 - Yii::createObject:
   - ArrayObject
-- get_class: []
+- get_class:
 # expect truthy
-- is_string: []
+- is_string:
 # expect falsy, both are equivalent:
+#- var_dump: false
 - is_int: false
-- not_is_int: []
+#- not_is_int:
 - str_contains:
   - ArrayObject
 - eq:

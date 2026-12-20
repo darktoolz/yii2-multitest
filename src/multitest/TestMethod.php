@@ -17,6 +17,7 @@ class TestMethod extends TestEntry {
     'null'    => ['null'],
     'empty'   => ['empty',''],
   ];
+  protected static $call = [];
 
   public function init() {
     parent::init();
@@ -31,6 +32,38 @@ class TestMethod extends TestEntry {
       }
       break;
     }
+    $this->setup();
+  }
+
+  public function setup() {
+    $call = &get_called_class()::$call;
+    if (!empty($call)) return;
+    $call['new']  = function($class, ...$arr) { return new $class(...$arr); };
+    $call['list'] = function(...$arr) { return $arr; };
+    $call['[]']   = function($arr, $k) { return !is_array($arr) ?: @$arr[$k]; };
+    $call['[]=']  = function(array &$arr, $k, $v) { return ($arr[$k]=$v); };
+    $call['eq']   = function($a, $b, $strict = true) { return ($strict) ? $a === $b : $a == $b; };
+    $call['gt']   = function(int $a, int $b) { return $a > $b; };
+    $call['ge']   = function(int $a, int $b) { return $a >= $b; };
+    $call['lt']   = function(int $a, int $b) { return $a < $b; };
+    $call['le']   = function(int $a, int $b) { return $a <= $b; };
+
+    $call['__get']   = function($o, $k)     { assert(is_object($o)||is_array($o),'req object/array'); return (is_array($o)) ? $o[$k] : $o->{$k}; };
+    $call['__isset'] = function($o, $k)     { assert(is_object($o)||is_array($o),'req object/array'); return (is_array($o)) ? isset($o[$k]) : isset($o->{$k}); };
+    $call['__unset'] = function($o, $k)     { assert(is_object($o)||is_array($o),'req object/array'); if (is_array($o)) unset($o[$k]); else unset($o->{$k}); };
+    $call['__set']   = function($o, $k, $v) { assert(is_object($o)||is_array($o),'req object/array'); return (is_array($o)) ? ($o[$k]=$v) : ($o->{$k}=$v); };
+
+    $call['returner']= function($v) { return fn()=>$v; };
+  }
+  public function caller($call) {
+    if (is_string($call)) {
+      while (str_starts_with($call, '_') && (!(@get_called_class()::$call[$call]) && !is_callable($call)))
+        $call = substr($call, 1);
+      if (!is_callable($call))
+        $call = get_called_class()::$call[$call];
+    }
+    assert(is_callable($call), sprintf('method %s is not callable (%s)', is_string($call) ? $call : '?', gettype($call)));
+    return $call;
   }
 
   public function getMethod(): string   { return trim(@$this->data['call'] ?: @$this->id ?: ''); }
@@ -46,10 +79,21 @@ class TestMethod extends TestEntry {
         $combined[1] = [$config];
     return $combined;
   }
-
+  public function unfix($call, $fix, array &$opt = []) {
+    $suffix = str_starts_with($fix, '_') && str_ends_with($call, $fix);
+    $prefix = str_ends_with($fix, '_')   && str_starts_with($call, $fix);
+//    $fix = str_replace('_', '', $fix);
+//    $opt[$fix] = (bool)($suffix || $prefix);
+//    if ($suffix || $prefix) $opt[str_replace('_', '', $fix)] = true;
+    $opt[str_replace('_', '', $fix)] = (bool)($suffix || $prefix);
+    if ($suffix) return str_replace($fix, '', $call);
+    if ($prefix) return str_replace($fix, '', $call);
+    return $call;
+  }
   public function not($r, $not): mixed { return ($not) ? !$r: $r; }
   public function __invoke($args): mixed {
     assert(is_array($args), sprintf('args type is not an array', $args));
+    $opt = [];
     $every = false;
     $iter = true;
     $not = false;
@@ -65,31 +109,15 @@ class TestMethod extends TestEntry {
         $this->id = str_replace('_'.$id, '', $this->id);
       }
     }
-    if (is_string($call) && str_starts_with($call, 'not_')) {
-      $not = true;
-      $call = str_replace('not_', '', $call);
-    }
-    if (str_ends_with($call, '_all')) {
-      $iter = false;
-      $call = str_replace('_all', '', $call);
-    }
-    if (str_ends_with($call, '_every')) {
-      $iter = false;
-      $every = true;
-      $call = str_replace('_every', '', $call);
-    }
 
-    if (in_array($call,['new'])) $call = function($class, ...$arr) { return new $class(...$arr); };
-    if (in_array($call,['list'])) $call = function(...$arr) { return $arr; };
-    if (in_array($call,['[]','_[]','__[]'])) $call = function($arr, $k) { return !is_array($arr) ?: @$arr[$k]; };
-    if (in_array($call,['[]=','_[]=','__[]='])) $call = function(array &$arr, $k, $v) { return ($arr[$k]=$v); };
-    if (in_array($call,['eq'])) $call = function($a, $b, $strict = true) { return ($strict) ? $a === $b : $a == $b; };
-    if (in_array($call,['gt'])) $call = function(int $a, int $b) { return $a > $b; };
-    if (in_array($call,['ge'])) $call = function(int $a, int $b) { return $a >= $b; };
-    if (in_array($call,['lt'])) $call = function(int $a, int $b) { return $a < $b; };
-    if (in_array($call,['le'])) $call = function(int $a, int $b) { return $a <= $b; };
+    $call = $this->unfix($call, 'not_', $opt);
+    $call = $this->unfix($call, '_all', $opt);
+    $call = $this->unfix($call, '_every', $opt);
+    $not = $opt['not'];
+    $every = $opt['every'];
+    if ($opt['every'] || $opt['all']) $iter = false;
 
-    assert(is_callable($call), sprintf('method %s is not callable (%s)', is_string($call) ? $call : '?', gettype($call)));
+    $call = $this->caller($call);
     $r = [];
     $ii = null;
     try {
@@ -125,13 +153,13 @@ class TestMethod extends TestEntry {
         }
       }
       if ($check && count($r)) {
-        if ($check === 'null')    if (array_all($r, fn($v,$k)=>is_null($v)))  $r = array_map(fn()=>true, $r); else $r = array_map(fn()=>false, $r);
-        if ($check === 'false')   if (array_all($r, fn($v,$k)=>$v===false))   $r = array_map(fn()=>true, $r); else $r = array_map(fn()=>false, $r);
-        if ($check === 'falsy')   if (array_all($r, fn($v,$k)=>!$v))          $r = array_map(fn()=>true, $r); else $r = array_map(fn()=>false, $r);
-
-        if ($check === 'empty')   if (!array_all($r, fn($v,$k)=>$v===''))     $r = array_map(fn()=>false, $r);
-        if ($check === 'true')    if (!array_all($r, fn($v,$k)=>$v===true))   $r = array_map(fn()=>false, $r);
-        if ($check === 'truthy')  if (!array_all($r, fn($v,$k)=>!!$v))        $r = array_map(fn()=>false, $r);
+        $returner = $this->caller('returner');
+        if ($check === 'null')    $r = array_map($returner(array_all($r, fn($v,$k)=>is_null($v))), $r);
+        if ($check === 'false')   $r = array_map($returner(array_all($r, fn($v,$k)=>$v===false)), $r);
+        if ($check === 'falsy')   $r = array_map($returner(array_all($r, fn($v,$k)=>!$v)), $r);
+        if ($check === 'empty')   if (!array_all($r, fn($v,$k)=>$v===''))     $r = array_map($returner(false), $r);
+        if ($check === 'true')    if (!array_all($r, fn($v,$k)=>$v===true))   $r = array_map($returner(false), $r);
+        if ($check === 'truthy')  if (!array_all($r, fn($v,$k)=>!!$v))        $r = array_map($returner(false), $r);
       }
     } catch(\Throwable $e) {
       throw new \Exception(sprintf('Exception in Stage#%d: %s, method[%s], id %s, call #%s', $this->parent->id, $this->parent->describe, $this->id, is_string($call) ? $call : '?', $ii), 0, $e);
