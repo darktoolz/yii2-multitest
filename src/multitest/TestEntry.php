@@ -31,7 +31,7 @@ class TestEntry extends BaseObject implements \ArrayAccess, \Countable, \Iterato
   public function getFilter() { return $this->itemClass::$keyFilter; }
   public function getFiltered() { return $this->filter ? array_filter($this->data, $this->filter, ARRAY_FILTER_USE_KEY) : $this->data; }
 
-  public function getItemClass() { return $this->namespace.ucfirst(static::$base).ucfirst(get_called_class()::$item); }
+  public function getItemClass() { return $this->namespace.ucfirst(get_called_class()::$base).ucfirst(get_called_class()::$item); }
   public function getItemName() { return ucfirst(get_called_class()::$base).ucfirst(get_called_class()::$item); }
   public function setParent($v) { if ($this::$keepParent) $this->_parent = $v; }
   public function getParent()   { return ($this::$keepParent) ? $this->_parent : null; }

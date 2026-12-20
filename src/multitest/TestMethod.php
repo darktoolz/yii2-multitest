@@ -42,7 +42,7 @@ class TestMethod extends TestEntry {
   ];
   public function init() {
     parent::init();
-    self::setup();
+    get_called_class()::setup();
     assert(isset($this->data), 'method is undefined');
     assert(is_array($this->data) && !empty($this->data), 'bad $data');
     $check = &$this->opt['check'];
@@ -104,30 +104,32 @@ class TestMethod extends TestEntry {
     return $call;
   }
   public static function callable(string $id) {
-    assert(self::setup()); 
-    return (is_callable($id)) ? $id : (@self::$call[$id] ?: null);
+    assert(get_called_class()::setup()); 
+    return (is_callable($id)) ? $id : (@get_called_class()::$call[$id] ?: null);
   }
   // get callable by name, no modifiers
   public function caller(string $id) {
-    assert(self::setup());
+    assert(get_called_class()::setup());
     assert(is_string($id), 'bad $id');
-    while (str_starts_with($id, '_') && !self::callable($id))
+    while (str_starts_with($id, '_') && !get_called_class()::callable($id))
       $id = substr($id, 1);
-    assert(is_callable($id = self::callable($id)), sprintf('not callable: [%s] (%s)', is_string($id) ? $id : '?', gettype($id)));
+    assert(is_callable($id = get_called_class()::callable($id)), sprintf('not callable: [%s] (%s)', is_string($id) ? $id : '?', gettype($id)));
     return $id;
   }
 
   public function expected(array $r, array $args) {
     if (!empty($check = $this->opt['check']) && count($r)) {
       $returner = $this->caller('returner');
-      if (@$check['void'])    $r = array_map($returner(true), $r);
+      $oker = $returner(true);
+      $falser = $returner(false);
+      if (@$check['void'])    $r = array_map($oker, $r);
       if (@$check['null'])    $r = array_map($returner(array_all($r, 'is_null')), $r);
       if (@$check['false'])   $r = array_map($returner(array_all($r, fn($v,$k)=>$v===false)), $r);
       if (@$check['falsy'])   $r = array_map($returner(array_all($r, fn($v,$k)=>!$v)), $r);
 
-      if (@$check['empty'])   if (!array_all($r, fn($v,$k)=>$v===''))     $r = array_map($returner(false), $r);
-      if (@$check['true'])    if (!array_all($r, fn($v,$k)=>$v===true))   $r = array_map($returner(false), $r);
-      if (@$check['truthy'])  if (!array_all($r, fn($v,$k)=>!!$v))        $r = array_map($returner(false), $r);
+      if (@$check['empty'])   if (!array_all($r, fn($v,$k)=>$v===''))     $r = array_map($falser, $r);
+      if (@$check['true'])    if (!array_all($r, fn($v,$k)=>$v===true))   $r = array_map($falser, $r);
+      if (@$check['truthy'])  if (!array_all($r, fn($v,$k)=>!!$v))        $r = array_map($falser, $r);
     }
     return $r;
   }
