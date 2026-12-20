@@ -91,11 +91,7 @@ class TestMethod extends TestEntry {
     $call['__set']      = fn(object|array &$o,$k,$v) => ((is_array($o)) ? ($o[$k]=$v) : ($o->{$k}=$v)) ? $o : $o;
     $call['__isset']    = fn(object|array $o,$k)    => (is_array($o)) ? isset($o[$k]) : isset($o->{$k});
     $call['__unset']    = function(object|array &$o,$k): void { if (is_array($o)) {unset($o[$k]);} else unset($o->{$k}); };
-    $call['unset']      = function(object|array &$o,$k): void {
-var_dump(['  UNSETTING'=>$o, 'k'=>$k]);
-      if (is_array($o)) {unset($o[$k]);} else unset($o->{$k}); 
-var_dump(['  AFTER'=>$o]);
-};
+    $call['unset']      = function(object|array &$o,$k): void { if (is_array($o)) {unset($o[$k]);} else unset($o->{$k}); };
 
     $call['returner']   = function($v) { return fn()=>$v; };
     $call['is_empty']   = fn($v) => $v === '';
@@ -109,7 +105,6 @@ var_dump(['  AFTER'=>$o]);
   }
   public static function callable(string $id) {
     assert(self::setup()); 
-//var_dump(['id'=>$id,'r'=>@self::$call[$id],'callable'=>is_callable($id)]);
     return (is_callable($id)) ? $id : (@self::$call[$id] ?: null);
   }
   // get callable by name, no modifiers
