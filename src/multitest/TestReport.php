@@ -32,6 +32,7 @@ class TestReport extends BaseObject implements \ArrayAccess, \Countable, \Iterat
   public function getHeader()       { return $this->test->describe; }
   public function getSpace()        { return $this->test->space; }
 
+#[\ReturnTypeWillChange]
   public function offsetExists(mixed $k): bool        { return isset($this->items[$k]); }
   public function offsetGet(mixed $k): mixed          { return $this->items[$k]; }
   public function offsetUnset(mixed $k): void         { unset($this->items[$k]); }
