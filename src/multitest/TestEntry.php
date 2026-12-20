@@ -61,11 +61,10 @@ class TestEntry extends BaseObject implements \ArrayAccess, \Countable, \Iterato
   public function getTotal() { return count($this); }
   public function getType() { return get_called_class()::$type; }
 
-  public function offsetUnset(mixed $key): void { unset($this->data[$key]); }
-
-  public function offsetExists(mixed $key) { return isset($this->data[$key]); }
-  public function offsetGet(mixed $key): mixed { return $this->data[$key]; }
-  public function offsetSet(mixed $key, mixed $value): void {
+  public function offsetUnset($key): void { unset($this->data[$key]); }
+  public function offsetExists($key): bool { return isset($this->data[$key]); }
+  public function offsetGet($key) { return $this->data[$key]; }
+  public function offsetSet($key, $value): void {
     if (is_int($key) && $key > count($this->data)) $this->data[] = $value;
     else $this->data[$key] = $value;
   }
