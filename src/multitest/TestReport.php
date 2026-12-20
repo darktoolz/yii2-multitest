@@ -17,7 +17,7 @@ class TestReport extends BaseObject implements \ArrayAccess, \Countable, \Iterat
     parent::__construct($config);
   }
 
-  public static function failed($v) { return Test::class::failed($v) || (is_object($v) && is_a($v, TestEntry::class) && !$v->status); }
+  public static function failed($v) { $class=Test::class; return $class::failed($v) || (is_object($v) && is_a($v, TestEntry::class) && !$v->status); }
 
   public function getIterator(): \Traversable { return new \ArrayIterator($this->items); }
   public function count(): int      { return count($this->items); }
