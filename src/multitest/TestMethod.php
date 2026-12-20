@@ -8,22 +8,38 @@ class TestMethod extends TestEntry {
   protected static ?string $space     = '    ';
   protected static ?string $keyFilter = '';
   protected static bool    $keepParent= true;
-
   protected static $modifyArgz = true;
 
   public function init() {
     parent::init();
     assert(isset($this->data), 'method is undefined');
     foreach ($this->data as $k => $v) {
-      if (is_string($k))
-        $this->id = $k;
-      if (is_array($v))
-        $this->data = $v;
-      if ($v === true)
-        $this->data = [];
-      if ($v === false) {
-        $this->data = [];
-        $this->id = 'not_'.$this->id;
+      if (is_string($k)) $this->id = $k;
+      if (is_array($v))  $this->data = $v;
+
+      if ($v === 'truthy') {
+        if (!str_ends_with($this->id, '_truthy'))
+        $this->id = $this->id.'_truthy';
+      }
+      if ($v === 'falsy') {
+        if (!str_ends_with($this->id, '_falsy'))
+        $this->id = $this->id.'_falsy';
+      }
+      if ($v === true || $v === 'true') {
+        if (!str_ends_with($this->id, '_true'))
+        $this->id = $this->id.'_true';
+      }
+      if ($v === false || $v === 'false') {
+        if (!str_ends_with($this->id, '_false'))
+        $this->id = $this->id.'_false';
+      }
+      if ($v === 'null') {
+        if (!str_ends_with($this->id, '_null'))
+        $this->id = $this->id.'_null';
+      }
+      if ($v === '' || $v === 'empty') {
+        if (!str_ends_with($this->id, '_empty'))
+        $this->id = $this->id.'_empty';
       }
       break;
     }
@@ -33,7 +49,7 @@ class TestMethod extends TestEntry {
   public function getBefore()           { return array_filter($this->data, 'is_int', ARRAY_FILTER_USE_KEY) ?: []; }
   public function getAfter()            { return @$this->data['after'] ?: []; }
   public function getDescribe(): string { return @$this->id ?? ''; }
-  public function getModifyArg()        { return @$this->data['modifyArgs'] ?? static::$modifyArgz ?? false; }
+  public function getModifyArg()        { return @$this->data['modifyArgs'] ?? get_called_class()::$modifyArgz ?? false; }
 
   protected function modifyArgs($call, $combined) {
     if ($this->modifyArg)
@@ -50,7 +66,40 @@ class TestMethod extends TestEntry {
     $iter = true;
     $not = false;
     $call = $this->method;
+    $check = null;
     assert(!is_null($call), sprintf('method %s is null', $call));
+
+    if (str_ends_with($call, '_null')) {
+      $check = 'null';
+      $call = str_replace('_null', '', $call);
+      $this->id = str_replace('_null', '', $this->id);
+    }
+    if (str_ends_with($call, '_empty')) {
+      $check = 'empty';
+      $call = str_replace('_empty', '', $call);
+      $this->id = str_replace('_empty', '', $this->id);
+    }
+    if (str_ends_with($call, '_false')) {
+      $check = 'false';
+      $call = str_replace('_false', '', $call);
+      $this->id = str_replace('_false', '', $this->id);
+    }
+    if (str_ends_with($call, '_true')) {
+      $check = 'true';
+      $call = str_replace('_true', '', $call);
+      $this->id = str_replace('_true', '', $this->id);
+    }
+    if (str_ends_with($call, '_falsy')) {
+      $check = 'falsy';
+      $call = str_replace('_falsy', '', $call);
+      $this->id = str_replace('_falsy', '', $this->id);
+    }
+    if (str_ends_with($call, '_truthy')) {
+      $check = 'truthy';
+      $call = str_replace('_truthy', '', $call);
+      $this->id = str_replace('_truthy', '', $this->id);
+    }
+
     if (is_string($call) && str_starts_with($call, 'not_')) {
       $not = true;
       $call = str_replace('not_', '', $call);
@@ -64,8 +113,11 @@ class TestMethod extends TestEntry {
       $every = true;
       $call = str_replace('_every', '', $call);
     }
+
     if (in_array($call,['new'])) $call = function($class, ...$arr) { return new $class(...$arr); };
     if (in_array($call,['list'])) $call = function(...$arr) { return $arr; };
+    if (in_array($call,['[]','_[]','__[]'])) $call = function($arr, $k) { return !is_array($arr) ?: @$arr[$k]; };
+#    if (in_array($call,['[]=','_[]=','__[]='])) $call = function($arr, $k, $v) { if (!is_array($arr)) { $arr[$k] = $v; }; return $arr; };
 
     if (in_array($call,['eq'])) $call = function($a, $b, $strict = true) { return ($strict) ? $a === $b : $a == $b; };
     if (in_array($call,['gt'])) $call = function($a, $b) {
@@ -115,6 +167,15 @@ class TestMethod extends TestEntry {
             else $r = $r[0];
           }
         }
+      }
+      if ($check && count($r)) {
+        if ($check === 'null')    if (array_all($r, fn($v,$k)=>is_null($v)))  $r = array_map(fn()=>true, $r); else $r = array_map(fn()=>false, $r);
+        if ($check === 'false')   if (array_all($r, fn($v,$k)=>$v===false))   $r = array_map(fn()=>true, $r); else $r = array_map(fn()=>false, $r);
+        if ($check === 'falsy')   if (array_all($r, fn($v,$k)=>!$v))          $r = array_map(fn()=>true, $r); else $r = array_map(fn()=>false, $r);
+
+        if ($check === 'empty')   if (!array_all($r, fn($v,$k)=>$v===''))     $r = array_map(fn()=>false, $r);
+        if ($check === 'true')    if (!array_all($r, fn($v,$k)=>$v===true))   $r = array_map(fn()=>false, $r);
+        if ($check === 'truthy')  if (!array_all($r, fn($v,$k)=>!!$v))        $r = array_map(fn()=>false, $r);
       }
     } catch(\Throwable $e) {
       throw new \Exception(sprintf('Exception in Stage#%d: %s, method[%s], id %s, call #%s', $this->parent->id, $this->parent->describe, $this->id, is_string($call) ? $call : '?', $ii), 0, $e);

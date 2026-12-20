@@ -105,7 +105,7 @@
     - 3
 - Yii::createObject:
   - ArrayObject
-- iterator_to_array: true
+- iterator_to_array:
 - eq_all:
   - - [0]
     - [1]
@@ -150,7 +150,7 @@
 - array_map: ['strtoupper']
 - new:
   - ArrayObject
-- iterator_to_array: true
+- iterator_to_array: truthy
 - implode:
   - ""
 - is_string: []
@@ -247,3 +247,43 @@
   - is_int
 - eq_all:
   - [10, 20, -20]
+---
+- Use array-access [] operator
+- - a
+  - b
+- __[]:
+  after:
+    - 0
+- eq_all:
+  - [a, b]
+- _[]:
+  after:
+    - 0
+- eq_all:
+  - [a, b]
+- "[]":
+  after:
+    - 0
+- eq_all:
+  - [a, b]
+#---
+#- Use array-assign-value []= operator
+#- - [a, b]
+#  - [g, h]
+#- var_dump_all: false
+#- __[]=_all:
+#  after:
+#    - 0
+#    - f
+#- var_dump_all: true
+#- eq_all:
+#  - [f, b]
+
+#- _[]=:
+#  - [0, qqq]
+#- eq_all:
+#  - [qqq, b]
+#- "[]=":
+#  - [0, 123]
+#- eq_all:
+#  - [123, b]

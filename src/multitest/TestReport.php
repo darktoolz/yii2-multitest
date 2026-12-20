@@ -16,45 +16,34 @@ class TestReport extends BaseObject implements \ArrayAccess, \Countable, \Iterat
     $this->test = $test;
     parent::__construct($config);
   }
-  public function count(): int { return count($this->items); }
+
+  public static function failed($v) { return Test::class::failed($v) || (is_object($v) && is_a($v, self::class) && !$v->status); }
+
   public function getIterator(): \Traversable { return new \ArrayIterator($this->items); }
-  public function getReady() { return $this->data && is_array($this->data) && (count($this->data) || !$this->total); }
-  public function getFails() { return count($this->failedItems); }
-  public function getFailedItems() {
-    $r = [];
-    foreach ($this->items as $i => $item)
-      if (!$item || (is_object($item) && is_a($item, TestReport::class) && !$item->status))
-        $r[] = $item;
-    return $r;
-  }
-  public function &getItems() {
-    if (!$this->ready)
-      foreach ($this->test as $i => $item)
-        $this->data[] = $item->report;
-    return $this->data;
-  }
-  public function getStat() {
-    return $this->status
-      ? (count($this)
+  public function count(): int      { return count($this->items); }
+  public function getReady()        { return $this->data && is_array($this->data) && (count($this->data) || !$this->total); }
+  public function getFails()        { return count($this->failedItems); }
+  public function getFailedItems()  { return array_filter($this->items, [get_called_class(),'failed']); }
+  public function &getItems()       { if (!$this->ready) foreach ($this->test as $i => $item) $this->data[] = $item->report; return $this->data; }
+  public function getStatus()       { return !$this->fails; }
+  public function getTest()         { return $this->test; }
+  public function getTotal()        { return count($this->test); }
+  public function getType()         { return (get_called_class())::$type; }
+  public function getHeader()       { return $this->test->describe; }
+  public function getSpace()        { return $this->test->space; }
+
+  public function offsetExists(mixed $k): bool        { return isset($this->items[$k]); }
+  public function offsetGet(mixed $k): mixed          { return $this->items[$k]; }
+  public function offsetUnset(mixed $k): void         { unset($this->items[$k]); }
+  public function offsetSet(mixed $k, mixed $v): void { $this->items[$k] = $v; }
+
+  public function getStat() { return $this->status ? (count($this)
         ? sprintf('(%.2d %s%s)',
           count($this), '',
           ngettext($this->item, $this->itemP, count($this)))
-          : '(empty)'
-        )
-      : (($this->total)
+          : '(empty)')
+        : (($this->total)
           ? sprintf('%.2d/%.2d failed', $this->fails, $this->total)
-          : sprintf('%.2d failed', $this->fails)
-        );
+          : sprintf('%.2d failed', $this->fails));
   }
-  public function getStatus() { return !$this->fails; }
-  public function getTest() { return $this->test; }
-  public function getTotal() { return count($this->test); }
-  public function getType() { return static::$type; }
-  public function getHeader() { return $this->test->describe; }
-  public function getSpace() { return $this->test->space; }
-
-  public function offsetExists(mixed $key): bool { return isset($this->items[$key]); }
-  public function offsetGet(mixed $key): mixed { return $this->items[$key]; }
-  public function offsetSet(mixed $key, mixed $value): void { $this->items[$key] = $value; }
-  public function offsetUnset(mixed $key): void { unset($this->items[$key]); }
 }
