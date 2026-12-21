@@ -1,6 +1,6 @@
 <?php
 
-namespace yii\multitest;
+namespace over\tester;
 
 class TestMethod extends TestEntry {
   protected static ?string $type      = 'method';

@@ -1,7 +1,7 @@
-# darktoolz/yii2-multitest
+# darktoolz/yii2-over-tester
 PHP/Yii test suite using Yaml / PHP array:
 ```bash
-composer require darktoolz/yii2-multitest
+composer require darktoolz/yii2-over-tester
 ```
 
 ## usage

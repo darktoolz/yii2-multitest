@@ -7,7 +7,7 @@ return [
   ],
   [
     'Empty arg calls are correct',
-    ['class_exists' => ['yii\multitest\Test']],
+    ['class_exists' => ['over\tester\Test']],
   ],
   [
     'Setting empty args to array() works',
@@ -19,8 +19,8 @@ return [
   [
     'Call with args return correct value',
     [
-      'yii\multitest\Test',
-      'yii\multitest\TestList',
+      'over\tester\Test',
+      'over\tester\TestList',
       'DirectoryIterator',
     ],
     ['class_exists' => []],
@@ -38,7 +38,7 @@ return [
       ['TestMethodReport'],
       ['TestStageReport'],
     ],
-    ['array_merge'  => [['yii\multitest']]],
+    ['array_merge'  => [['over\tester']]],
     ['implode'      => ['\\']],
     ['class_exists' => []],
   ],

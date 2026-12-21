@@ -11,10 +11,10 @@
 - Empty arg calls are correct
 # bool-returning callable is checked to be true
 - class_exists:
-  - yii\multitest\Test
+  - over\tester\Test
 # add 'not_' prefix to negate test:
 - not_class_exists:
-  - yii\multitest\SomeBadClassTest
+  - over\tester\SomeBadClassTest
 ---
 # assign first callable result to stage args (non-bool)
 - Setting empty args to array() works
@@ -29,8 +29,8 @@
 ---
 - Call with args return correct value
 # 3 string items
-- - yii\multitest\Test
-  - yii\multitest\TestList
+- - over\tester\Test
+  - over\tester\TestList
   - DirectoryIterator
 # next are equivalent:
 - class_exists: []
@@ -47,10 +47,10 @@
   - - TestListReport
   - - TestMethodReport
   - - TestStageReport
-# use indexed callable args before method args: [Test] => [yii\multitest, Test] for each arg
+# use indexed callable args before method args: [Test] => [over\tester, Test] for each arg
 - array_merge:
-  - - yii\multitest
-# [yii\multitest, Test] => 'yii\multitest\Test' for each arg
+  - - over\tester
+# [over\tester, Test] => 'over\tester\Test' for each arg
 - implode:
   - \
 # await truthy, next are equivalent:
@@ -68,9 +68,9 @@
   - TestListReport
   - TestMethodReport
   - TestStageReport
-# use list operator alias to combine non-array arguments: list(yii\multitest, Test) => yii\multitest\Test for each arg
+# use list operator alias to combine non-array arguments: list(over\tester, Test) => over\tester\Test for each arg
 - list:
-  - yii\multitest\
+  - over\tester\
 - implode: []
 ---
 - Array args assigns with multiple method calls are correct

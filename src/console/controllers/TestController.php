@@ -1,8 +1,8 @@
 <?php
 
-namespace yii\console\controllers;
+namespace over\console\controllers;
 
-use yii\multitest\Test;
+use over\tester\Test;
 use Yii;
 
 class TestController extends CommandController {

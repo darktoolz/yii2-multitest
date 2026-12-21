@@ -1,6 +1,6 @@
 <?php
 
-namespace yii\multitest;
+namespace over\tester;
 
 class TestList extends TestEntry {
   protected static ?string $type  = 'list';
