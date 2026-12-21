@@ -5,6 +5,7 @@ composer require darktoolz/yii2-over-tester
 ```
 
 ## usage
+To run all suites in `tests` dir:
 ```bash
 composer run-script test
 ```

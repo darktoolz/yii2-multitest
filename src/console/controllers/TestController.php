@@ -3,7 +3,6 @@
 namespace over\console\controllers;
 
 use over\tester\Test;
-use Yii;
 
 class TestController extends CommandController {
   protected $compact  = true;
